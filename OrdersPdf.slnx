@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/samples/">
+    <File Path="installation-order.json" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="CLAUDE.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/OrdersPdf.Api/OrdersPdf.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OrdersPdf.Tests/OrdersPdf.Tests.csproj" />
+  </Folder>
+</Solution>
