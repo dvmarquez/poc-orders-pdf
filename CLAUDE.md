@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Reglas del proyecto
 
 ## Contexto
@@ -11,8 +15,23 @@ Genera PDFs de órdenes de trabajo de una empresa de telecomunicaciones.
 
 ## Estructura
 - src/OrdersPdf.Api: la API.
-- tests/OrdersPdf.Tests: las pruebas.
+- tests/OrdersPdf.Tests: las pruebas (referencia al proyecto de la API).
 - samples/: datos de ejemplo en JSON.
+- openspec/: specs y cambios de OpenSpec (`config.yaml` con `schema: spec-driven`).
+- Solución: `OrdersPdf.slnx` (formato XML nuevo, no `.sln`).
+
+## Estado actual
+- `Program.cs` todavía es la plantilla de `dotnet new webapi` (endpoint `/weatherforecast`);
+  `UnitTest1.cs` es una prueba vacía de plantilla. Reemplazarlos al implementar el primer cambio.
+- Aún no están instalados QuestPDF ni `Microsoft.AspNetCore.Mvc.Testing`
+  (necesario para WebApplicationFactory). Agregarlos cuando una tarea los requiera.
+- `openspec/specs/` está vacío: todavía no hay specs archivadas.
+
+## Modelo de datos
+`samples/installation-order.json` define la forma de una orden de trabajo, con nombres de
+campos en español: `numero`, `fecha`, `tipoTrabajo`, `cliente { nombre, direccion }`,
+`tecnico`, `materiales[] { descripcion, cantidad, unidad }`. Mantener esos nombres en el
+contrato JSON de la API.
 
 ## Forma de trabajar
 - TDD obligatorio: primero escribir la prueba, ejecutarla y confirmar que falla,
@@ -20,10 +39,17 @@ Genera PDFs de órdenes de trabajo de una empresa de telecomunicaciones.
 - Nunca modificar, comentar ni saltar una prueba para que pase.
   Si una prueba parece incorrecta, detenerse y preguntar.
 - Mantener la solución simple: es una prueba de concepto.
+- Flujo OpenSpec: proponer un cambio (`openspec/changes/<cambio>/` con proposal, design,
+  specs y tasks), implementar sus tareas con TDD y archivarlo al terminar
+  (pasa a `openspec/changes/archive/` y sus specs a `openspec/specs/`).
+  Hay skills para cada paso: `openspec-propose`, `openspec-apply-change`, `openspec-archive-change`.
 
 ## Comandos
-- Compilar: dotnet build
-- Probar: dotnet test
+- Compilar: `dotnet build`
+- Probar: `dotnet test`
+- Una sola prueba: `dotnet test --filter "FullyQualifiedName~NombreClase.NombreMetodo"`
+- Ejecutar la API: `dotnet run --project src/OrdersPdf.Api` (http://localhost:5048).
+  `src/OrdersPdf.Api/OrdersPdf.Api.http` tiene peticiones de ejemplo.
 
 ## Datos
 - Usar solo datos ficticios. Nunca datos reales de clientes.
