@@ -53,3 +53,16 @@ contrato JSON de la API.
 
 ## Datos
 - Usar solo datos ficticios. Nunca datos reales de clientes.
+
+## Idioma
+- Código en inglés: clases, métodos, variables, propiedades, endpoints,
+  nombres de pruebas, mensajes de error de la API y comentarios en el código.
+- Documentación en español: archivos de OpenSpec (proposal, spec, design,
+  tasks), README, ADRs y descripciones de PR.
+- Mensajes de commit en español, con el prefijo en inglés
+  (ej.: "feat: generar PDF de orden de trabajo").
+- Textos que ve el usuario final (contenido del PDF)
+  en español.
+- En los archivos de OpenSpec, mantener en inglés los encabezados y palabras
+  clave de su formato (## ADDED Requirements, ### Requirement:, #### Scenario:,
+  SHALL, MUST, WHEN, THEN, AND). Solo el contenido va en español.
