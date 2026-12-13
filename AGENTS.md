@@ -253,6 +253,46 @@ Al finalizar RED, presentar un reporte que incluya:
 - Esta restricción aplica también al ejecutar `/opsx:apply`
   o cualquier skill equivalente de implementación.
 
+### Línea base de pruebas RED aprobadas
+
+Una vez recibida la aprobación humana explícita de RED,
+el agente debe establecer una línea base verificable
+de las pruebas aprobadas mediante Git.
+
+La aprobación humana de RED autoriza exclusivamente
+la creación del commit correspondiente a esta fase.
+
+Antes de iniciar GREEN:
+
+- Revisar el estado del repositorio y los cambios preparados
+  para el commit.
+- Verificar que los archivos modificados corresponden
+  exclusivamente al alcance aprobado de RED.
+- No incorporar modificaciones ajenas al cambio.
+- Incluir únicamente las pruebas aprobadas, sus funciones
+  auxiliares, el registro de tareas y las estructuras mínimas
+  de producción expresamente aprobadas, cuando existan.
+- Crear un commit con el prefijo `test:`.
+- Obtener el hash completo del commit mediante
+  `git rev-parse HEAD`.
+- Registrar el hash y los resultados de RED en `tasks.md`.
+- Verificar que las pruebas coinciden con la línea base creada.
+- Comprobar que no existen archivos de pruebas nuevos
+  sin rastrear.
+- Reportar la creación de la línea base al usuario.
+
+Si no es posible crear o verificar la línea base,
+detenerse y reportar el impedimento.
+
+No iniciar GREEN hasta que la línea base esté establecida
+y los controles de protección correspondientes estén activos.
+
+No modificar, reemplazar ni eliminar la referencia de la
+línea base sin autorización humana.
+
+No realizar push, merge ni otros commits por iniciativa
+propia como consecuencia de esta aprobación.
+
 ### Fase GREEN
 
 Objetivo: implementar el comportamiento mínimo necesario
@@ -314,6 +354,17 @@ y no introduce regresiones.
   ejecutadas realmente.
 - Reportar los resultados reales de todas las verificaciones.
 - Identificar cualquier escenario que no haya podido verificarse.
+- Verificar que el commit RED registrado existe.
+- Comprobar que el commit RED pertenece al historial
+  de la rama de implementación.
+- Comparar el contenido de `tests/` con el commit RED
+  aprobado mediante `git diff --exit-code`.
+- Comprobar que no existen archivos de pruebas nuevos
+  sin rastrear.
+- Reportar cualquier diferencia respecto de la línea
+  base aprobada.
+- No archivar el cambio si existen modificaciones
+  no autorizadas respecto de la línea base RED.
 
 No archivar el cambio si existen fallos, inconsistencias
 o impedimentos relevantes sin resolver.
@@ -338,7 +389,11 @@ Si un cambio requiere varios bloques funcionales:
 - No reescribir el historial de Git mediante reset, rebase,
   amend o force-push sin autorización expresa.
 - No integrar ramas ni aprobar Pull Requests por iniciativa propia.
-- No realizar commits ni push sin autorización.
+- No realizar commits ni push sin autorización humana.
+- La aprobación explícita de RED autoriza al agente
+  a crear exclusivamente el commit de la línea base RED.
+- Esta autorización no se extiende a otros commits,
+  push, merge ni modificaciones del historial.
 - Mantener separados los cambios de propuesta e implementación.
 
 Convenciones de ramas:
