@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc.Testing;
 using UglyToad.PdfPig;
+using UglyToad.PdfPig.Content;
 
 namespace OrdersPdf.Tests;
 
@@ -30,16 +31,19 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
         var response = await PostAsync(LoadSampleOrder());
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var text = string.Join(" ", await ReadPdfLinesAsync(response));
-        string[] expected =
+        var lines = await ReadPdfLinesAsync(response);
+        (string Label, string Value)[] expected =
         [
-            "Número", "Fecha", "Tipo de trabajo", "Cliente", "Dirección", "Técnico",
-            "OT-2026-000123", "11/12/2026", "Instalación", "María Ejemplo",
-            "Av. Ficticia N12-34 y Calle Prueba, Quito", "Carlos Demo",
+            ("Número", "OT-2026-000123"),
+            ("Fecha", "11/12/2026"),
+            ("Tipo de trabajo", "Instalación"),
+            ("Cliente", "María Ejemplo"),
+            ("Dirección", "Av. Ficticia N12-34 y Calle Prueba, Quito"),
+            ("Técnico", "Carlos Demo"),
         ];
-        foreach (var value in expected)
+        foreach (var (label, value) in expected)
         {
-            Assert.Contains(value, text);
+            Assert.Contains(value, LineStartingWith(lines, label));
         }
     }
 
@@ -59,7 +63,7 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
             "ONT 1 unidad",
             "Conector SC/APC 2 unidad",
         ];
-        Assert.Equal(expectedRows, lines.Skip(headerIndex + 1).ToArray());
+        Assert.Equal(expectedRows, lines.Skip(headerIndex + 1).Take(expectedRows.Length).ToArray());
     }
 
     [Fact]
@@ -120,7 +124,7 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
         var response = await PostAsync(order);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains(label, string.Join(" ", await ReadPdfLinesAsync(response)));
+        Assert.Contains(label, LineStartingWith(await ReadPdfLinesAsync(response), "Tipo de trabajo"));
     }
 
     [Fact]
@@ -193,6 +197,17 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task PostOrderWithBlankTechnician_ReturnsBadRequest()
+    {
+        var order = LoadSampleOrder();
+        order["tecnico"] = "  ";
+
+        var errors = await PostExpectingValidationProblemAsync(order);
+
+        Assert.True(errors.TryGetProperty("tecnico", out _));
+    }
+
+    [Fact]
     public async Task PostOrderWithoutDate_ReturnsBadRequest()
     {
         var order = LoadSampleOrder();
@@ -212,9 +227,7 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
         var response = await PostAsync(order);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var lines = await ReadPdfLinesAsync(response);
-        var addressLine = Assert.Single(lines, line => line.Contains("Dirección"));
-        Assert.Contains("—", addressLine);
+        Assert.Contains("—", LineStartingWith(await ReadPdfLinesAsync(response), "Dirección"));
     }
 
     private static JsonObject LoadSampleOrder()
@@ -237,7 +250,13 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
         return errors.Clone();
     }
 
-    // Groups the PDF words into visual lines (same baseline), top to bottom and left to right.
+    private static string LineStartingWith(List<string> lines, string label) =>
+        Assert.Single(lines, line => line.StartsWith(label, StringComparison.Ordinal));
+
+    private const double SameLineTolerance = 2;
+
+    // Groups the PDF words into visual lines, top to bottom and left to right: words whose
+    // baselines differ by less than SameLineTolerance points belong to the same line.
     private static async Task<List<string>> ReadPdfLinesAsync(HttpResponseMessage response)
     {
         var bytes = await response.Content.ReadAsByteArrayAsync();
@@ -245,11 +264,23 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
         var lines = new List<string>();
         foreach (var page in document.GetPages())
         {
-            lines.AddRange(page.GetWords()
-                .GroupBy(word => Math.Round(word.Letters[0].StartBaseLine.Y, 1))
-                .OrderByDescending(line => line.Key)
-                .Select(line => string.Join(" ", line.OrderBy(word => word.BoundingBox.Left).Select(word => word.Text))));
+            var pageLines = new List<(double Baseline, List<Word> Words)>();
+            foreach (var word in page.GetWords().OrderByDescending(Baseline))
+            {
+                if (pageLines.Count > 0 && Math.Abs(pageLines[^1].Baseline - Baseline(word)) < SameLineTolerance)
+                {
+                    pageLines[^1].Words.Add(word);
+                }
+                else
+                {
+                    pageLines.Add((Baseline(word), [word]));
+                }
+            }
+            lines.AddRange(pageLines.Select(line =>
+                string.Join(" ", line.Words.OrderBy(word => word.BoundingBox.Left).Select(word => word.Text))));
         }
         return lines;
     }
+
+    private static double Baseline(Word word) => word.Letters[0].StartBaseLine.Y;
 }

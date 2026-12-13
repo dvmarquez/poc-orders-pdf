@@ -27,7 +27,7 @@ técnico y el cliente. Hoy la API solo contiene la plantilla `/weatherforecast`.
     campo (`cliente`, `cliente.nombre` o `tecnico`).
 - Se elimina el endpoint de plantilla `/weatherforecast` y la prueba vacía `UnitTest1.cs`.
 - Se agregan las dependencias QuestPDF (licencia Community), `Microsoft.AspNetCore.Mvc.Testing`
-  y una librería de lectura de PDF solo para pruebas.
+  10.0.12 y la librería de lectura de PDF `PdfPig` solo para pruebas.
 
 ## Capabilities
 
@@ -44,6 +44,8 @@ técnico y el cliente. Hoy la API solo contiene la plantilla `/weatherforecast`.
   el generador de PDF; `src/OrdersPdf.Api/OrdersPdf.Api.http` (petición de ejemplo).
 - Pruebas: nuevas pruebas de integración con `WebApplicationFactory` en `tests/OrdersPdf.Tests`.
 - API pública: nuevo endpoint `POST /work-orders/pdf`; desaparece `GET /weatherforecast`.
-- Dependencias: `QuestPDF` (API), `Microsoft.AspNetCore.Mvc.Testing` y `UglyToad.PdfPig` (pruebas).
+- Dependencias: `QuestPDF` (API), `Microsoft.AspNetCore.Mvc.Testing` 10.0.12 (alineado con
+  .NET 10; la serie 11.x solo admite net11.0) y `PdfPig` (paquete NuGet `PdfPig`, namespace
+  `UglyToad.PdfPig`; el id `UglyToad.PdfPig` en NuGet solo tiene versiones preliminares) (pruebas).
 - Fuera de alcance: persistencia de órdenes, autenticación, validación de campos distintos de
   `numero`, `fecha`, `tipoTrabajo`, `cliente`, `cliente.nombre` y `tecnico`, diseño visual elaborado del PDF (logo, estilos corporativos).

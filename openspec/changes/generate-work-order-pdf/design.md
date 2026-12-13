@@ -89,15 +89,25 @@ Se agrega `public partial class Program;` para que `WebApplicationFactory<Progra
 
 ### 5. Pruebas: integración con `WebApplicationFactory` + extracción de texto con PdfPig
 Las pruebas publican JSON al endpoint real y, para verificar el contenido, extraen el texto del
-PDF con `UglyToad.PdfPig` (solo en el proyecto de pruebas). Así los escenarios de la spec
+PDF con el paquete NuGet `PdfPig` (namespace `UglyToad.PdfPig`; solo en el proyecto de pruebas).
+El paquete se llama `PdfPig`: el id `UglyToad.PdfPig` en NuGet solo publica versiones
+preliminares. `Microsoft.AspNetCore.Mvc.Testing` se fija en 10.0.12, porque la serie 11.x solo
+admite net11.0. Así los escenarios de la spec
 se prueban por comportamiento observable y no por la estructura interna de QuestPDF.
-Las filas de materiales se verifican completas y en orden: un helper agrupa las palabras de PdfPig
-por línea (misma línea base) y las pruebas comparan la secuencia de líneas de materiales con
+Un helper agrupa las palabras de PdfPig en líneas visuales: dos palabras están en la misma línea
+si sus líneas base difieren en menos de 2 puntos (tolerancia, en lugar de redondear, para no
+partir una línea por diferencias mínimas de posición).
+Las filas de materiales se verifican completas y en orden: las pruebas toman las tres líneas
+siguientes al encabezado de la tabla (`Descripción`, `Cantidad`, `Unidad`) y las comparan con
 `Cable de fibra óptica drop 50 m`, `ONT 1 unidad` y `Conector SC/APC 2 unidad`, en lugar de buscar
 valores sueltos (`1` o `m` aparecen en otras partes del documento).
+Los datos generales se verifican por línea: un helper `LineStartingWith(lines, label)` obtiene la
+única línea que empieza con la etiqueta y la prueba comprueba que contiene el valor esperado
+(p. ej. `Número` con `OT-2026-000123`), de modo que una etiqueta y un valor sueltos en lugares
+distintos del documento no pasan la prueba. El mismo helper verifica la etiqueta del tipo de
+trabajo y el `—` en la línea de `Dirección`.
 La orden de ejemplo se carga desde `samples/installation-order.json` (copiado al directorio de
-salida de pruebas) para no duplicar datos. El mismo helper de líneas permite verificar que `—`
-aparece en la línea de la etiqueta `Dirección`. Las variantes se construyen modificando ese JSON
+salida de pruebas) para no duplicar datos. Las variantes se construyen modificando ese JSON
 (`JsonNode`).
 *Alternativa:* solo verificar `%PDF` y longitud → no prueba el contenido exigido.
 
@@ -111,8 +121,8 @@ comportamiento.
 ## Risks / Trade-offs
 
 - [La extracción de texto de PdfPig puede separar o unir palabras según el layout] → Las aserciones
-  buscan valores cortos y concretos; si un valor largo (la dirección) se parte en líneas, se
-  normalizan espacios del texto extraído antes de comparar.
+  verifican cada etiqueta con su valor en la misma línea; el diseño del PDF debe mantener cada
+  dato general (incluida la dirección) en una sola línea junto a su etiqueta.
 - [Caracteres acentuados (`María`, `óptica`) mal codificados en el PDF] → La fuente por defecto de
   QuestPDF cubre Latin-1; la prueba de datos generales lo detectaría.
 - [El guion largo `—` (U+2014) está fuera de Latin-1 y podría no tener glifo en la fuente] → La

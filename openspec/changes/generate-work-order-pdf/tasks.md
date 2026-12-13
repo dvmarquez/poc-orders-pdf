@@ -6,7 +6,7 @@
 
 ## 1. Preparación (sin comportamiento)
 
-- [x] 1.1 Agregar `QuestPDF` a `src/OrdersPdf.Api` y `Microsoft.AspNetCore.Mvc.Testing` y `UglyToad.PdfPig` a `tests/OrdersPdf.Tests`; verificar con `dotnet build` sin errores
+- [x] 1.1 Agregar `QuestPDF` a `src/OrdersPdf.Api` y `Microsoft.AspNetCore.Mvc.Testing` 10.0.12 y `PdfPig` (namespace `UglyToad.PdfPig`) a `tests/OrdersPdf.Tests`; verificar con `dotnet build` sin errores
 - [x] 1.2 Copiar `samples/installation-order.json` al directorio de salida de las pruebas (ítem `None`/`Content` con `CopyToOutputDirectory` en el `.csproj` de pruebas); verificar que el archivo aparece en `bin/` tras `dotnet build`
 - [x] 1.3 Reemplazar la plantilla de `Program.cs`: quitar `/weatherforecast`, agregar `public partial class Program;` y un esqueleto `MapPost("/work-orders/pdf", ...)` que responda `501 Not Implemented`, junto con los records `WorkOrder`, `Customer` y `Material` (propiedades en inglés con `[JsonPropertyName]` en español); verificar con `dotnet build`
 - [x] 1.4 Eliminar `tests/OrdersPdf.Tests/UnitTest1.cs` (prueba vacía de plantilla); verificar con `dotnet build`
@@ -14,17 +14,18 @@
 ## 2. Pruebas (todas antes de implementar)
 
 Clase `WorkOrderPdfEndpointTests` con `WebApplicationFactory<Program>`, que carga la orden de ejemplo
-y extrae el texto del PDF con PdfPig (helpers privados en la propia clase de pruebas, incluido uno
-que agrupa las palabras por línea para verificar filas completas).
+y extrae el texto del PDF con PdfPig (helpers privados en la propia clase de pruebas: uno que agrupa
+las palabras por línea con tolerancia de 2 puntos en la línea base y `LineStartingWith(lines, label)`
+para verificar cada etiqueta con su valor en la misma línea).
 
 - [x] 2.1 Prueba `PostSampleOrder_ReturnsPdf`: 200, `application/pdf`, cuerpo empieza con `%PDF` (escenario "Orden de instalación de ejemplo"); verificar que compila
-- [x] 2.2 Prueba `PostSampleOrder_PdfContainsGeneralData`: el texto contiene las etiquetas `Número`, `Fecha`, `Tipo de trabajo`, `Cliente`, `Dirección`, `Técnico` y los valores `OT-2026-000123`, `11/12/2026`, `Instalación`, nombre y dirección del cliente y técnico (escenario "Datos generales visibles"); verificar que compila
-- [x] 2.3 Prueba `PostSampleOrder_PdfContainsMaterialRowsInOrder`: las líneas de materiales del PDF son exactamente las tres filas completas (descripción, cantidad y unidad) en el orden recibido (escenario "Materiales listados"); verificar que compila
+- [x] 2.2 Prueba `PostSampleOrder_PdfContainsGeneralData`: cada etiqueta aparece con su valor en la misma línea (`Número`–`OT-2026-000123`, `Fecha`–`11/12/2026`, `Tipo de trabajo`–`Instalación`, `Cliente`–`María Ejemplo`, `Dirección`–`Av. Ficticia N12-34 y Calle Prueba, Quito`, `Técnico`–`Carlos Demo`) (escenario "Datos generales visibles"); verificar que compila
+- [x] 2.3 Prueba `PostSampleOrder_PdfContainsMaterialRowsInOrder`: las tres líneas siguientes al encabezado de la tabla (`Skip` + `Take`) son exactamente las tres filas completas (descripción, cantidad y unidad) en el orden recibido (escenario "Materiales listados"); verificar que compila
 - [x] 2.4 Pruebas `PostOrderWithEmptyMaterials_ShowsNoMaterialsMessage` y `PostOrderWithoutMaterialsField_ShowsNoMaterialsMessage`: 200 y texto `Sin materiales registrados`; verificar que compilan
 - [x] 2.5 Pruebas `PostOrderWithoutNumber_ReturnsBadRequest` y `PostOrderWithBlankNumber_ReturnsBadRequest`: 400, `application/problem+json`, `errors.numero` presente; verificar que compilan
-- [x] 2.6 Prueba teórica `PostOrderWithAllowedWorkType_ReturnsPdfWithWorkTypeLabel` (`[Theory]` con pares `Instalacion`/`Instalación`, `Reparacion`/`Reparación`, `Retiro`/`Retiro`): 200 y el PDF contiene la etiqueta (escenario "Tipos válidos aceptados"); verificar que compila
+- [x] 2.6 Prueba teórica `PostOrderWithAllowedWorkType_ReturnsPdfWithWorkTypeLabel` (`[Theory]` con pares `Instalacion`/`Instalación`, `Reparacion`/`Reparación`, `Retiro`/`Retiro`): 200 y la línea que empieza con `Tipo de trabajo` contiene la etiqueta (escenario "Tipos válidos aceptados"); verificar que compila
 - [x] 2.7 Pruebas `PostOrderWithoutWorkType_ReturnsBadRequest` (campo ausente, `application/problem+json`), `PostOrderWithInvalidWorkType_ReturnsBadRequest` (`Mantenimiento`) y `PostOrderWithMultipleErrors_ReturnsAllErrors` (sin `numero` + `Mantenimiento`): 400 con `errors.tipoTrabajo` (y `errors.numero` en la última); verificar que compilan
-- [x] 2.8 Pruebas `PostOrderWithoutCustomer_ReturnsBadRequest` (400, `application/problem+json`, `errors.cliente` presente y `cliente.nombre` ausente), `PostOrderWithBlankCustomerName_ReturnsBadRequest` (400, clave `cliente.nombre`) y `PostOrderWithoutTechnician_ReturnsBadRequest` (400, `errors.tecnico`) (requisito "Cliente y técnico obligatorios"); verificar que compilan
+- [x] 2.8 Pruebas `PostOrderWithoutCustomer_ReturnsBadRequest` (400, `application/problem+json`, `errors.cliente` presente y `cliente.nombre` ausente), `PostOrderWithBlankCustomerName_ReturnsBadRequest` (400, clave `cliente.nombre`) , `PostOrderWithoutTechnician_ReturnsBadRequest` (400, `errors.tecnico`) y `PostOrderWithBlankTechnician_ReturnsBadRequest` (400, `errors.tecnico`; escenario "Técnico en blanco") (requisito "Cliente y técnico obligatorios"); verificar que compilan
 - [x] 2.9 Prueba `PostOrderWithoutDate_ReturnsBadRequest`: 400, `application/problem+json`, `errors.fecha` presente (escenario "Orden sin fecha"); verificar que compila
 - [x] 2.10 Prueba `PostOrderWithoutAddress_ShowsDashForAddress`: orden sin `cliente.direccion` → 200 y la línea del PDF con la etiqueta `Dirección` muestra `—` (escenario "Dirección ausente"); verificar que compila
 

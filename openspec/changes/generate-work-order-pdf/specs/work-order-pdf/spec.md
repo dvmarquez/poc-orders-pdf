@@ -135,3 +135,8 @@ El sistema SHALL NOT generar el PDF.
 - **WHEN** se envía una orden sin el campo `tecnico`
 - **THEN** la respuesta tiene estado `400`
 - **AND** el cuerpo contiene `errors.tecnico`
+
+#### Scenario: Técnico en blanco
+- **WHEN** se envía una orden con `"tecnico": "  "`
+- **THEN** la respuesta tiene estado `400`
+- **AND** el cuerpo contiene `errors.tecnico`
