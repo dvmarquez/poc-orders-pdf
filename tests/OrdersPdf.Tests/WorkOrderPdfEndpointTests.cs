@@ -230,6 +230,151 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
         Assert.Contains("—", LineStartingWith(await ReadPdfLinesAsync(response), "Dirección"));
     }
 
+    private const string ObservationsTitle = "Observaciones";
+    private const string SampleObservations = "Cliente solicita visita en horario de la tarde";
+
+    [Fact]
+    public async Task PostOrderWithObservations_ShowsObservationsSectionAfterMaterials()
+    {
+        var order = LoadSampleOrder();
+        order["observaciones"] = SampleObservations;
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var lines = await ReadPdfLinesAsync(response);
+        var titleIndex = SingleLineIndex(lines, ObservationsTitle);
+        Assert.Contains(SampleObservations, lines[titleIndex + 1]);
+        Assert.True(titleIndex > SingleLineIndex(lines, "Conector SC/APC 2 unidad"),
+            "The observations section must appear after the last material row.");
+    }
+
+    [Fact]
+    public async Task PostOrderWithObservationsAndNoMaterials_ShowsObservationsSection()
+    {
+        var order = LoadSampleOrder();
+        order["materiales"] = new JsonArray();
+        order["observaciones"] = SampleObservations;
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var lines = await ReadPdfLinesAsync(response);
+        var titleIndex = SingleLineIndex(lines, ObservationsTitle);
+        Assert.True(titleIndex > SingleLineIndex(lines, "Sin materiales registrados"),
+            "The observations section must appear after the no-materials message.");
+        Assert.Contains(SampleObservations, lines[titleIndex + 1]);
+    }
+
+    [Fact]
+    public async Task PostOrderWithPaddedObservations_ShowsTrimmedText()
+    {
+        var order = LoadSampleOrder();
+        order["observaciones"] = $"   {SampleObservations}   ";
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var lines = await ReadPdfWordLinesAsync(response);
+        var titleIndex = lines.FindIndex(line => JoinWords(line) == ObservationsTitle);
+        Assert.True(titleIndex >= 0, "The observations title was not found.");
+        Assert.True(titleIndex + 1 < lines.Count, "The observations text was not found.");
+        var textLine = lines[titleIndex + 1];
+        Assert.Equal(SampleObservations, JoinWords(textLine));
+        Assert.InRange(textLine[0].BoundingBox.Left - lines[titleIndex][0].BoundingBox.Left,
+            -SameLineTolerance, SameLineTolerance);
+    }
+
+    [Fact]
+    public async Task PostOrderWithMultilineObservations_KeepsLineBreaks()
+    {
+        var order = LoadSampleOrder();
+        order["observaciones"] = "Llamar antes de llegar\nPortón de color verde";
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var lines = await ReadPdfLinesAsync(response);
+        var titleIndex = SingleLineIndex(lines, ObservationsTitle);
+        Assert.Equal(
+            ["Llamar antes de llegar", "Portón de color verde"],
+            lines.Skip(titleIndex + 1).Take(2).ToArray());
+    }
+
+    [Theory]
+    [InlineData("123")]
+    [InlineData("true")]
+    [InlineData("{}")]
+    [InlineData("[]")]
+    public async Task PostOrderWithNonTextObservations_ReturnsBadRequest(string observationsJson)
+    {
+        var order = LoadSampleOrder();
+        order["observaciones"] = JsonNode.Parse(observationsJson);
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.NotEqual("application/pdf", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task PostSampleOrderWithoutObservations_HidesObservationsSection()
+    {
+        var response = await PostAsync(LoadSampleOrder());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain(ObservationsTitle, string.Join(" ", await ReadPdfLinesAsync(response)));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task PostOrderWithEmptyObservations_HidesObservationsSection(string? observations)
+    {
+        var order = LoadSampleOrder();
+        order["observaciones"] = observations;
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain(ObservationsTitle, string.Join(" ", await ReadPdfLinesAsync(response)));
+    }
+
+    private static int SingleLineIndex(List<string> lines, string text)
+    {
+        Assert.Single(lines, line => line == text);
+        return lines.IndexOf(text);
+    }
+
+    private static string JoinWords(List<Word> line) => string.Join(" ", line.Select(word => word.Text));
+
+    // Same grouping as ReadPdfLinesAsync, but keeps the words (sorted left to right) so tests can
+    // check their positions.
+    private static async Task<List<List<Word>>> ReadPdfWordLinesAsync(HttpResponseMessage response)
+    {
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        using var document = PdfDocument.Open(bytes);
+        var lines = new List<List<Word>>();
+        foreach (var page in document.GetPages())
+        {
+            var pageLines = new List<(double Baseline, List<Word> Words)>();
+            foreach (var word in page.GetWords().OrderByDescending(Baseline))
+            {
+                if (pageLines.Count > 0 && Math.Abs(pageLines[^1].Baseline - Baseline(word)) < SameLineTolerance)
+                {
+                    pageLines[^1].Words.Add(word);
+                }
+                else
+                {
+                    pageLines.Add((Baseline(word), [word]));
+                }
+            }
+            lines.AddRange(pageLines.Select(line => line.Words.OrderBy(word => word.BoundingBox.Left).ToList()));
+        }
+        return lines;
+    }
+
     private static JsonObject LoadSampleOrder()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "samples", "installation-order.json");
