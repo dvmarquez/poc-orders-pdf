@@ -341,6 +341,140 @@ public class WorkOrderPdfEndpointTests(WebApplicationFactory<Program> factory)
         Assert.DoesNotContain(ObservationsTitle, string.Join(" ", await ReadPdfLinesAsync(response)));
     }
 
+    private const string LastSampleMaterialRow = "Conector SC/APC 2 unidad";
+    private const string NoMaterialsMessage = "Sin materiales registrados";
+
+    private static string MaterialCountLine(int count) => $"Total de ítems de materiales: {count}";
+
+    [Fact]
+    public async Task PostSampleOrder_ShowsMaterialCountAfterMaterials()
+    {
+        var response = await PostAsync(LoadSampleOrder());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var lines = await ReadPdfLinesAsync(response);
+        var countIndex = SingleLineIndex(lines, MaterialCountLine(3));
+        Assert.True(countIndex > SingleLineIndex(lines, LastSampleMaterialRow),
+            "The material count must appear after the last material row.");
+    }
+
+    [Fact]
+    public async Task PostOrderWithRepeatedMaterials_MaterialCountCountsEachItem()
+    {
+        var order = LoadSampleOrder();
+        order["materiales"] = new JsonArray(
+            Material("Conector SC/APC", 10, "unidad"),
+            Material("Conector SC/APC", 2, "unidad"),
+            Material("Cable de fibra óptica drop", 0.5m, "m"));
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        SingleLineIndex(await ReadPdfLinesAsync(response), MaterialCountLine(3));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    public async Task PostOrderWithMaterials_MaterialCountMatchesItemCount(int count)
+    {
+        JsonObject[] fiveMaterials =
+        [
+            Material("Cable de fibra óptica drop", 50, "m"),
+            Material("ONT", 1, "unidad"),
+            Material("Conector SC/APC", 2, "unidad"),
+            Material("Roseta óptica", 1, "unidad"),
+            Material("Grapa para cable", 20, "unidad"),
+        ];
+        var order = LoadSampleOrder();
+        order["materiales"] = new JsonArray(fiveMaterials.Take(count).ToArray<JsonNode?>());
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        SingleLineIndex(await ReadPdfLinesAsync(response), MaterialCountLine(count));
+    }
+
+    // materialsJson: the JSON value of "materiales", or null to remove the field.
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("null")]
+    [InlineData(null)]
+    public async Task PostOrderWithoutMaterials_ShowsZeroMaterialCount(string? materialsJson)
+    {
+        var order = LoadSampleOrder();
+        if (materialsJson is null)
+        {
+            order.Remove("materiales");
+        }
+        else
+        {
+            order["materiales"] = JsonNode.Parse(materialsJson);
+        }
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        SingleLineIndex(await ReadPdfLinesAsync(response), MaterialCountLine(0));
+    }
+
+    [Fact]
+    public async Task PostOrderWithEmptyMaterials_ShowsMaterialCountAfterNoMaterialsMessage()
+    {
+        var order = LoadSampleOrder();
+        order["materiales"] = new JsonArray();
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var lines = await ReadPdfLinesAsync(response);
+        var countIndex = SingleLineIndex(lines, MaterialCountLine(0));
+        Assert.True(countIndex > SingleLineIndex(lines, NoMaterialsMessage),
+            "The material count must appear after the no-materials message.");
+    }
+
+    [Fact]
+    public async Task PostOrderWithObservations_ShowsMaterialCountBeforeObservations()
+    {
+        var order = LoadSampleOrder();
+        order["observaciones"] = SampleObservations;
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var lines = await ReadPdfLinesAsync(response);
+        var countIndex = SingleLineIndex(lines, MaterialCountLine(3));
+        Assert.True(countIndex > SingleLineIndex(lines, LastSampleMaterialRow),
+            "The material count must appear after the last material row.");
+        Assert.True(countIndex < SingleLineIndex(lines, ObservationsTitle),
+            "The material count must appear before the observations section.");
+    }
+
+    [Fact]
+    public async Task PostOrderWithObservationsAndNoMaterials_ShowsMaterialCountBeforeObservations()
+    {
+        var order = LoadSampleOrder();
+        order["materiales"] = new JsonArray();
+        order["observaciones"] = SampleObservations;
+
+        var response = await PostAsync(order);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var lines = await ReadPdfLinesAsync(response);
+        var countIndex = SingleLineIndex(lines, MaterialCountLine(0));
+        Assert.True(countIndex > SingleLineIndex(lines, NoMaterialsMessage),
+            "The material count must appear after the no-materials message.");
+        Assert.True(countIndex < SingleLineIndex(lines, ObservationsTitle),
+            "The material count must appear before the observations section.");
+    }
+
+    private static JsonObject Material(string description, decimal quantity, string unit) => new()
+    {
+        ["descripcion"] = description,
+        ["cantidad"] = quantity,
+        ["unidad"] = unit,
+    };
+
     private static int SingleLineIndex(List<string> lines, string text)
     {
         Assert.Single(lines, line => line == text);
