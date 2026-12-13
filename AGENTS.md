@@ -120,7 +120,7 @@ cuyo alcance y solución estén suficientemente claros.
 
 ### 2. Propuesta
 
-- Crear una rama `propuesta/<cambio>` desde `main` actualizado.
+- Crear una rama `proposal/<change>` desde `main` actualizado.
 - Generar los artefactos mediante `/opsx:propose` o la skill
   equivalente de OpenSpec.
 - Definir requisitos y escenarios verificables.
@@ -140,7 +140,7 @@ revisada, aprobada e integrada en `main`.
 
 ### 3. Implementación
 
-- Crear una rama `feat/<cambio>` desde `main` actualizado,
+- Crear una rama `feature/<change>` desde `main` actualizado,
   después de integrar la propuesta aprobada.
 - Revisar todos los artefactos del cambio.
 - Utilizar `/opsx:apply` o la skill equivalente de OpenSpec.
@@ -343,8 +343,16 @@ Si un cambio requiere varios bloques funcionales:
 
 Convenciones de ramas:
 
-- `propuesta/<cambio>`: definición y aprobación del cambio.
-- `feat/<cambio>`: implementación del cambio aprobado.
+- `proposal/<change>`: definición y aprobación del cambio.
+- `feature/<change>`: implementación de nuevas funcionalidades.
+- `fix/<change>`: corrección de errores.
+- `refactor/<change>`: refactorización.
+- `chore/<change>`: configuración y mantenimiento.
+- `docs/<change>`: documentación.
+
+Utilizar nombres de ramas en inglés y formato kebab-case.
+Mantener el mismo identificador del cambio de OpenSpec
+en las ramas de propuesta e implementación.
 
 ## Comandos del proyecto
 
