@@ -39,6 +39,7 @@ contrato JSON de la API.
 - Nunca modificar, comentar ni saltar una prueba para que pase.
   Si una prueba parece incorrecta, detenerse y preguntar.
 - Mantener la solución simple: es una prueba de concepto.
+- No reescribir el historial de git (reset, rebase, amend) sin consultarme antes.
 - Flujo OpenSpec: proponer un cambio (`openspec/changes/<cambio>/` con proposal, design,
   specs y tasks), implementar sus tareas con TDD y archivarlo al terminar
   (pasa a `openspec/changes/archive/` y sus specs a `openspec/specs/`).
