@@ -36,11 +36,11 @@ para verificar cada etiqueta con su valor en la misma línea).
 
 ## 4. Implementación (mínima para pasar a verde)
 
-- [ ] 4.1 Implementar `WorkOrderValidator.Validate` (claves `numero`, `fecha`, `tipoTrabajo`, `cliente`, `cliente.nombre` y `tecnico`; tipos permitidos exactos) y usarlo en el endpoint con `Results.ValidationProblem`; verificar que pasan las pruebas 2.5, 2.7, 2.8 y 2.9 (`dotnet test --filter "FullyQualifiedName~WorkOrderPdfEndpointTests"`)
-- [ ] 4.2 Fijar `QuestPDF.Settings.License = LicenseType.Community;` en `Program.cs` e implementar `WorkOrderPdf.Generate` con título, datos generales etiquetados (fecha `dd/MM/yyyy`, tipo de trabajo mapeado a su etiqueta, `—` si falta la dirección) y tabla de materiales; devolver `Results.File(..., "application/pdf", ...)`; verificar que pasan 2.1, 2.2, 2.3, 2.6 y 2.10
-- [ ] 4.3 Mostrar "Sin materiales registrados" cuando `materiales` es vacío o `null`; verificar que pasa 2.4
-- [ ] 4.4 Ejecutar `dotnet test` completo y confirmar que todas las pruebas pasan sin haber modificado ninguna prueba
-- [ ] 4.5 Hacer commit con el mensaje "feat: generar PDF de orden de trabajo"
+- [x] 4.1 Implementar `WorkOrderValidator.Validate` (claves `numero`, `fecha`, `tipoTrabajo`, `cliente`, `cliente.nombre` y `tecnico`; tipos permitidos exactos) y usarlo en el endpoint con `Results.ValidationProblem`; verificar que pasan las pruebas 2.5, 2.7, 2.8 y 2.9 (`dotnet test --filter "FullyQualifiedName~WorkOrderPdfEndpointTests"`)
+- [x] 4.2 Fijar `QuestPDF.Settings.License = LicenseType.Community;` en `Program.cs` e implementar `WorkOrderPdf.Generate` con título, datos generales etiquetados (fecha `dd/MM/yyyy`, tipo de trabajo mapeado a su etiqueta, `—` si falta la dirección) y tabla de materiales; devolver `Results.File(..., "application/pdf", ...)`; verificar que pasan 2.1, 2.2, 2.3, 2.6 y 2.10
+- [x] 4.3 Mostrar "Sin materiales registrados" cuando `materiales` es vacío o `null`; verificar que pasa 2.4
+- [x] 4.4 Ejecutar `dotnet test` completo y confirmar que todas las pruebas pasan sin haber modificado ninguna prueba
+- [x] 4.5 Hacer commit con el mensaje "feat: generar PDF de orden de trabajo"
 
 ## 5. Cierre
 

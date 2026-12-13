@@ -1,3 +1,8 @@
+using QuestPDF.Infrastructure;
+
+// Community license: evaluation only, see CLAUDE.md.
+QuestPDF.Settings.License = LicenseType.Community;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -14,7 +19,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapPost("/work-orders/pdf", (WorkOrder order) => Results.StatusCode(StatusCodes.Status501NotImplemented));
+app.MapPost("/work-orders/pdf", (WorkOrder order) =>
+{
+    var errors = WorkOrderValidator.Validate(order);
+    if (errors.Count > 0)
+    {
+        return Results.ValidationProblem(errors);
+    }
+
+    return Results.File(WorkOrderPdf.Generate(order), "application/pdf", $"{order.Number}.pdf");
+});
 
 app.Run();
 
