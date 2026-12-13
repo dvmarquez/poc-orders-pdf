@@ -36,31 +36,34 @@
 
 ## 3. Línea base de pruebas RED aprobadas
 
-- [ ] 3.1 Revisar `git status` y confirmar que los cambios corresponden únicamente al alcance aprobado de RED: `tests/OrdersPdf.Tests/WorkOrderPdfEndpointTests.cs` y `openspec/changes/add-material-count/tasks.md`. Preparar únicamente esos archivos, nombrándolos de forma explícita con `git add <archivo>` (sin `git add .` ni `git add -A`). Después de prepararlos y antes de ejecutar el commit, revisar `git diff --cached --stat` y `git diff --cached` y confirmar que no incluyen cambios ajenos; si los incluyen, detenerse y reportarlo. Crear el commit con el prefijo `test:` (por ejemplo, `test: agregar pruebas del total de ítems de materiales`); verificar con `git log -1` que el commit existe
-- [ ] 3.2 Obtener el hash completo con `git rev-parse HEAD` y registrarlo en `tasks.md` junto con el resultado de RED (sección "Registro de la línea base RED" al final de este archivo); verificar que el hash registrado coincide con la salida del comando
-- [ ] 3.3 Verificar la integridad de la línea base RED: `git diff --exit-code <hash> -- tests/` sin diferencias y `git status --porcelain -- tests/` sin archivos de pruebas nuevos sin rastrear. Reportar los resultados reales de ambos comandos. Si alguna comprobación falla, no continuar y reportar el impedimento
-- [ ] 3.4 **Detenerse** y esperar la confirmación humana de que la protección de escritura sobre `tests/` configurada en `.claude/settings.local.json` está activa. El agente no modifica ese archivo ni marca esta tarea por iniciativa propia. No iniciar GREEN sin esta confirmación
+- [x] 3.1 Revisar `git status` y confirmar que los cambios corresponden únicamente al alcance aprobado de RED: `tests/OrdersPdf.Tests/WorkOrderPdfEndpointTests.cs` y `openspec/changes/add-material-count/tasks.md`. Preparar únicamente esos archivos, nombrándolos de forma explícita con `git add <archivo>` (sin `git add .` ni `git add -A`). Después de prepararlos y antes de ejecutar el commit, revisar `git diff --cached --stat` y `git diff --cached` y confirmar que no incluyen cambios ajenos; si los incluyen, detenerse y reportarlo. Crear el commit con el prefijo `test:` (por ejemplo, `test: agregar pruebas del total de ítems de materiales`); verificar con `git log -1` que el commit existe
+- [x] 3.2 Obtener el hash completo con `git rev-parse HEAD` y registrarlo en `tasks.md` junto con el resultado de RED (sección "Registro de la línea base RED" al final de este archivo); verificar que el hash registrado coincide con la salida del comando
+- [x] 3.3 Verificar la integridad de la línea base RED: `git diff --exit-code <hash> -- tests/` sin diferencias y `git status --porcelain -- tests/` sin archivos de pruebas nuevos sin rastrear. Reportar los resultados reales de ambos comandos. Si alguna comprobación falla, no continuar y reportar el impedimento
+- [x] 3.4 **Detenerse** y esperar la confirmación humana de que la protección de escritura sobre `tests/` configurada en `.claude/settings.local.json` está activa. El agente no modifica ese archivo ni marca esta tarea por iniciativa propia. No iniciar GREEN sin esta confirmación
 
 ## 4. GREEN — Implementación mínima
 
-- [ ] 4.1 En `src/OrdersPdf.Api/WorkOrderPdf.cs`, inmediatamente después del `if/else` de materiales y antes de la sección `Observaciones`, agregar `LabeledValue(column, "Total de ítems de materiales", materials.Count.ToString(CultureInfo.InvariantCulture))`; verificar con `dotnet test --filter "FullyQualifiedName~MaterialCount"` que pasan 1.2 a 1.8
-- [ ] 4.2 Ejecutar `dotnet test` completo y confirmar que todas las pruebas pasan sin haber modificado ninguna prueba aprobada
+- [x] 4.1 En `src/OrdersPdf.Api/WorkOrderPdf.cs`, inmediatamente después del `if/else` de materiales y antes de la sección `Observaciones`, agregar `LabeledValue(column, "Total de ítems de materiales", materials.Count.ToString(CultureInfo.InvariantCulture))`; verificar con `dotnet test --filter "FullyQualifiedName~MaterialCount"` que pasan 1.2 a 1.8
+- [x] 4.2 Ejecutar `dotnet test` completo y confirmar que todas las pruebas pasan sin haber modificado ninguna prueba aprobada
 
 ## 5. REFACTOR
 
-- [ ] 5.1 Revisar el cambio en `WorkOrderPdf.cs` (legibilidad y coherencia de estilo) y refactorizar solo si aporta claridad; si no se requieren mejoras, reportarlo explícitamente. Verificar con `dotnet test` completo
+- [x] 5.1 Revisar el cambio en `WorkOrderPdf.cs` (legibilidad y coherencia de estilo) y refactorizar solo si aporta claridad; si no se requieren mejoras, reportarlo explícitamente. Verificar con `dotnet test` completo
 
 ## 6. VERIFICATION
 
-- [ ] 6.1 Ejecutar `dotnet build` sin errores ni advertencias nuevas y `dotnet test` con todas las pruebas en verde; reportar los resultados reales
-- [ ] 6.2 Comprobar que cada escenario de `specs/work-order-pdf/spec.md` tiene su prueba (1.2 a 1.8) y que las tareas marcadas como completadas se ejecutaron realmente
-- [ ] 6.3 Verificar la línea base RED: el commit registrado existe y `git cat-file -t <hash>` devuelve exactamente `commit`, pertenece al historial de la rama (`git merge-base --is-ancestor <hash> HEAD`), `git diff --exit-code <hash> -- tests/` no muestra diferencias y `git status --porcelain -- tests/` no muestra archivos de pruebas nuevos sin rastrear; reportar cualquier diferencia y no archivar si existe
-- [ ] 6.4 Comprobar que no hay cambios fuera del alcance (`git diff main --stat`: solo `WorkOrderPdf.cs`, el archivo de pruebas y los artefactos del cambio) y que `samples/installation-order.json`, `WorkOrder.cs`, `WorkOrderValidator.cs` y `Program.cs` no cambiaron
-- [ ] 6.5 Ejecutar `openspec validate add-material-count --strict` sin errores
+- [x] 6.1 Ejecutar `dotnet build` sin errores ni advertencias nuevas y `dotnet test` con todas las pruebas en verde; reportar los resultados reales
+- [x] 6.2 Comprobar que cada escenario de `specs/work-order-pdf/spec.md` tiene su prueba (1.2 a 1.8) y que las tareas marcadas como completadas se ejecutaron realmente
+- [x] 6.3 Verificar la línea base RED: el commit registrado existe y `git cat-file -t <hash>` devuelve exactamente `commit`, pertenece al historial de la rama (`git merge-base --is-ancestor <hash> HEAD`), `git diff --exit-code <hash> -- tests/` no muestra diferencias y `git status --porcelain -- tests/` no muestra archivos de pruebas nuevos sin rastrear; reportar cualquier diferencia y no archivar si existe
+- [x] 6.4 Comprobar que no hay cambios fuera del alcance (`git diff main --stat`: solo `WorkOrderPdf.cs`, el archivo de pruebas y los artefactos del cambio) y que `samples/installation-order.json`, `WorkOrder.cs`, `WorkOrderValidator.cs` y `Program.cs` no cambiaron
+- [x] 6.5 Ejecutar `openspec validate add-material-count --strict` sin errores
 
 ## Registro de la línea base RED
 
-<!-- Completar en la tarea 3.2: hash completo del commit RED y resultado de las pruebas RED. -->
+- Commit RED: `0c1a661dcc0037fcc4ab615ea2d77d049cd45d8a` (`test: agregar pruebas del total de ítems de materiales`), rama `feature/add-material-count`.
+- Línea base previa a RED: 31 pruebas superadas, 0 con error.
+- Pruebas nuevas (`FullyQualifiedName~MaterialCount`): 7 pruebas, 10 ejecuciones; las 10 fallan por aserción (`Assert.Single()` no encuentra la línea `Total de ítems de materiales: N`), con respuesta `200`.
+- Suite completa tras RED: 41 pruebas; 31 superadas y 10 con error (todas nuevas).
 
 ## Workflow follow-up
 

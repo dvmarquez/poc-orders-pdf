@@ -65,6 +65,9 @@ public static class WorkOrderPdf
                         });
                     }
 
+                    LabeledValue(column, "Total de ítems de materiales",
+                        materials.Count.ToString(CultureInfo.InvariantCulture));
+
                     if (!string.IsNullOrWhiteSpace(order.Observations))
                     {
                         column.Item().PaddingTop(16).Text("Observaciones").FontSize(14).Bold();
