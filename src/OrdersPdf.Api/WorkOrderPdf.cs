@@ -36,33 +36,40 @@ public static class WorkOrderPdf
                     if (materials.Count == 0)
                     {
                         column.Item().Text("Sin materiales registrados");
-                        return;
+                    }
+                    else
+                    {
+                        column.Item().Table(table =>
+                        {
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(4);
+                                columns.RelativeColumn(1);
+                                columns.RelativeColumn(1);
+                            });
+
+                            table.Header(header =>
+                            {
+                                header.Cell().BorderBottom(1).PaddingVertical(4).Text("Descripción").Bold();
+                                header.Cell().BorderBottom(1).PaddingVertical(4).AlignRight().Text("Cantidad").Bold();
+                                header.Cell().BorderBottom(1).PaddingVertical(4).PaddingLeft(8).Text("Unidad").Bold();
+                            });
+
+                            foreach (var material in materials)
+                            {
+                                table.Cell().PaddingVertical(4).Text(material.Description);
+                                table.Cell().PaddingVertical(4).AlignRight()
+                                    .Text(material.Quantity.ToString("0.##", CultureInfo.InvariantCulture));
+                                table.Cell().PaddingVertical(4).PaddingLeft(8).Text(material.Unit);
+                            }
+                        });
                     }
 
-                    column.Item().Table(table =>
+                    if (!string.IsNullOrWhiteSpace(order.Observations))
                     {
-                        table.ColumnsDefinition(columns =>
-                        {
-                            columns.RelativeColumn(4);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                        });
-
-                        table.Header(header =>
-                        {
-                            header.Cell().BorderBottom(1).PaddingVertical(4).Text("Descripción").Bold();
-                            header.Cell().BorderBottom(1).PaddingVertical(4).AlignRight().Text("Cantidad").Bold();
-                            header.Cell().BorderBottom(1).PaddingVertical(4).PaddingLeft(8).Text("Unidad").Bold();
-                        });
-
-                        foreach (var material in materials)
-                        {
-                            table.Cell().PaddingVertical(4).Text(material.Description);
-                            table.Cell().PaddingVertical(4).AlignRight()
-                                .Text(material.Quantity.ToString("0.##", CultureInfo.InvariantCulture));
-                            table.Cell().PaddingVertical(4).PaddingLeft(8).Text(material.Unit);
-                        }
-                    });
+                        column.Item().PaddingTop(16).Text("Observaciones").FontSize(14).Bold();
+                        column.Item().Text(order.Observations.Trim());
+                    }
                 });
             });
         }).GeneratePdf();
