@@ -1,11 +1,11 @@
-# Spec Delta
+# work-order-pdf Specification
 
 ## Purpose
 
 Permite obtener, a partir de una orden de trabajo enviada en JSON a la API, un documento PDF
 con sus datos (número, fecha, tipo de trabajo, cliente, técnico y materiales) listo para imprimir.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Generar PDF de una orden de trabajo válida
 El sistema SHALL exponer `POST /work-orders/pdf`, que recibe una orden de trabajo en JSON con los
@@ -133,5 +133,10 @@ El sistema SHALL NOT generar el PDF.
 
 #### Scenario: Orden sin técnico
 - **WHEN** se envía una orden sin el campo `tecnico`
+- **THEN** la respuesta tiene estado `400`
+- **AND** el cuerpo contiene `errors.tecnico`
+
+#### Scenario: Técnico en blanco
+- **WHEN** se envía una orden con `"tecnico": "  "`
 - **THEN** la respuesta tiene estado `400`
 - **AND** el cuerpo contiene `errors.tecnico`

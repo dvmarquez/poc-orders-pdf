@@ -21,11 +21,16 @@ Genera PDFs de órdenes de trabajo de una empresa de telecomunicaciones.
 - Solución: `OrdersPdf.slnx` (formato XML nuevo, no `.sln`).
 
 ## Estado actual
-- `Program.cs` todavía es la plantilla de `dotnet new webapi` (endpoint `/weatherforecast`);
-  `UnitTest1.cs` es una prueba vacía de plantilla. Reemplazarlos al implementar el primer cambio.
-- Aún no están instalados QuestPDF ni `Microsoft.AspNetCore.Mvc.Testing`
-  (necesario para WebApplicationFactory). Agregarlos cuando una tarea los requiera.
-- `openspec/specs/` está vacío: todavía no hay specs archivadas.
+- Endpoint `POST /work-orders/pdf` en `Program.cs`; lógica en `src/OrdersPdf.Api`:
+  `WorkOrder.cs` (modelo), `WorkOrderValidator.cs` (400 con ValidationProblemDetails) y
+  `WorkOrderPdf.cs` (PDF con QuestPDF).
+- Pruebas de integración en `tests/OrdersPdf.Tests/WorkOrderPdfEndpointTests.cs`
+  (WebApplicationFactory + extracción de texto con PdfPig).
+- Dependencias: QuestPDF (API); `Microsoft.AspNetCore.Mvc.Testing` 10.0.12 (alineado con
+  .NET 10) y el paquete `PdfPig` (namespace `UglyToad.PdfPig`) en pruebas.
+- Specs archivadas: `openspec/specs/work-order-pdf/spec.md`.
+- La regla que bloquea `tests/` durante la implementación va en `.claude/settings.local.json`
+  (depende de la etapa), no en `.claude/settings.json`.
 
 ## Modelo de datos
 `samples/installation-order.json` define la forma de una orden de trabajo, con nombres de
@@ -39,6 +44,7 @@ contrato JSON de la API.
 - Nunca modificar, comentar ni saltar una prueba para que pase.
   Si una prueba parece incorrecta, detenerse y preguntar.
 - Mantener la solución simple: es una prueba de concepto.
+- No reescribir el historial de git (reset, rebase, amend) sin consultarme antes.
 - Flujo OpenSpec: proponer un cambio (`openspec/changes/<cambio>/` con proposal, design,
   specs y tasks), implementar sus tareas con TDD y archivarlo al terminar
   (pasa a `openspec/changes/archive/` y sus specs a `openspec/specs/`).

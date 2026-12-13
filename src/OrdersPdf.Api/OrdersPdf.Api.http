@@ -1,6 +1,34 @@
 @OrdersPdf.Api_HostAddress = http://localhost:5048
 
-GET {{OrdersPdf.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{OrdersPdf.Api_HostAddress}}/work-orders/pdf
+Content-Type: application/json
+
+{
+  "numero": "OT-2026-000123",
+  "fecha": "2026-12-11",
+  "tipoTrabajo": "Instalacion",
+  "cliente": {
+    "nombre": "María Ejemplo",
+    "direccion": "Av. Ficticia N12-34 y Calle Prueba, Quito"
+  },
+  "tecnico": "Carlos Demo",
+  "materiales": [
+    {
+      "descripcion": "Cable de fibra óptica drop",
+      "cantidad": 50,
+      "unidad": "m"
+    },
+    {
+      "descripcion": "ONT",
+      "cantidad": 1,
+      "unidad": "unidad"
+    },
+    {
+      "descripcion": "Conector SC/APC",
+      "cantidad": 2,
+      "unidad": "unidad"
+    }
+  ]
+}
 
 ###
