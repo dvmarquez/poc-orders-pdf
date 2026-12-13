@@ -44,8 +44,8 @@ para verificar cada etiqueta con su valor en la misma línea).
 
 ## 5. Cierre
 
-- [ ] 5.1 Reemplazar la petición de `/weatherforecast` en `src/OrdersPdf.Api/OrdersPdf.Api.http` por un `POST /work-orders/pdf` con el JSON de ejemplo; verificar ejecutando la API (`dotnet run --project src/OrdersPdf.Api`) y obteniendo un PDF que se abre correctamente
-- [ ] 5.2 Ejecutar `openspec validate generate-work-order-pdf --strict` sin errores
+- [x] 5.1 Reemplazar la petición de `/weatherforecast` en `src/OrdersPdf.Api/OrdersPdf.Api.http` por un `POST /work-orders/pdf` con el JSON de ejemplo; verificar ejecutando la API (`dotnet run --project src/OrdersPdf.Api`) y obteniendo un PDF que se abre correctamente
+- [x] 5.2 Ejecutar `openspec validate generate-work-order-pdf --strict` sin errores
 
 ## Workflow follow-up
 
