@@ -20,3 +20,11 @@ rules:
     - En VERIFICATION, comprobar el cumplimiento de los escenarios de las especificaciones.
     - Redactar la descripción de las tareas en español.
     - Mantener en inglés los nombres de las fases TDD y los identificadores del código.
+    - Incluir una tarea para establecer la línea base de pruebas después de la aprobación humana de RED y antes de GREEN.
+    - La línea base debe establecerse mediante un commit de Git con el prefijo test.
+    - Incluir una tarea para registrar el hash completo del commit RED en tasks.md.
+    - Incluir una tarea para verificar la integridad de la línea base antes de iniciar GREEN.
+    - No permitir el inicio de GREEN si la línea base RED no está establecida.
+    - En VERIFICATION, incluir una comparación de las pruebas contra el commit RED aprobado.
+    - En VERIFICATION, comprobar que no existan modificaciones no autorizadas ni archivos de pruebas nuevos sin rastrear.
+    - Conservar la referencia de la línea base RED durante el archivado del cambio.
