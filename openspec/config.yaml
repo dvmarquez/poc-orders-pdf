@@ -1,32 +1,22 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  tasks:
+    - Organizar las tareas de implementación siguiendo la metodología TDD.
+    - Dividir la implementación en bloques funcionales pequeños y coherentes.
+    - Estructurar cada bloque en las fases RED, GREEN y REFACTOR.
+    - Incluir una fase VERIFICATION al finalizar todos los bloques.
+    - Derivar las pruebas de los requisitos y escenarios de las especificaciones del cambio.
+    - En RED, ejecutar las pruebas existentes para establecer una línea base.
+    - En RED, crear y ejecutar las nuevas pruebas, confirmando que fallan por el motivo esperado.
+    - No incluir tareas de implementación funcional del código de producción durante RED.
+    - Permitir únicamente las estructuras mínimas de producción necesarias para compilar y ejecutar las pruebas durante RED.
+    - Incluir un punto explícito de aprobación humana entre RED y GREEN de cada bloque funcional.
+    - Establecer que el agente debe detenerse al finalizar RED y esperar la aprobación humana.
+    - En GREEN, implementar el comportamiento mínimo necesario para satisfacer las especificaciones y las pruebas aprobadas.
+    - No modificar las pruebas ni las especificaciones previamente aprobadas sin autorización humana.
+    - En REFACTOR, mejorar la calidad del código cuando sea necesario, preservando el comportamiento especificado.
+    - En VERIFICATION, incluir compilación, pruebas de regresión y análisis estático cuando corresponda.
+    - En VERIFICATION, comprobar el cumplimiento de los escenarios de las especificaciones.
+    - Redactar la descripción de las tareas en español.
+    - Mantener en inglés los nombres de las fases TDD y los identificadores del código.
